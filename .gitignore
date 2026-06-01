@@ -1,0 +1,5 @@
+# Local/generated files
+.atl/
+api/target/
+mobile/node_modules/
+.DS_Store

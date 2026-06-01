@@ -1,0 +1,71 @@
+schema: spec-driven
+project: inventory-gentleAI
+generated: 2026-05-19
+artifact_store: openspec
+strict_tdd: true
+context: |
+  Project root was initialized for inventory-gentleAI; stack detection should be refreshed once source/build files exist.
+  Stack: not detected from files yet.
+  Architecture: not detected from files yet.
+  Git: not a worktree at initialization time.
+  Testing: Strict TDD marker is enabled, but no executable test runner exists yet.
+  Conventions: no project convention files detected in root.
+testing:
+  strict_tdd: true
+  detected: 2026-05-19
+  test_runner:
+    available: false
+    framework: null
+    command: ""
+  layers:
+    unit:
+      available: false
+      tool: null
+    integration:
+      available: false
+      tool: null
+    e2e:
+      available: false
+      tool: null
+  coverage:
+    available: false
+    command: ""
+  quality:
+    linter:
+      available: false
+      command: ""
+    type_checker:
+      available: false
+      command: ""
+    formatter:
+      available: false
+      command: ""
+rules:
+  proposal:
+    - Include rollback plan for risky changes.
+    - Keep scope tied to the active change.
+  specs:
+    - Use Given/When/Then for scenarios.
+    - Use RFC 2119 keywords: MUST, SHALL, SHOULD, MAY.
+  design:
+    - Document architecture decisions with rationale.
+    - Include diagrams only when they reduce ambiguity.
+  tasks:
+    - Group by phase and use hierarchical numbering.
+    - Keep tasks completable in one focused session when possible.
+    - Include Review Workload Forecast before apply.
+  apply:
+    tdd: true
+    test_command: ""
+    instructions:
+      - Follow existing code patterns once project files exist.
+      - If no test runner exists, stop and define one before implementation.
+  verify:
+    test_command: ""
+    build_command: ""
+    coverage_threshold: 0
+    instructions:
+      - Verify implementation against specs, design, and tasks.
+  archive:
+    - Warn before merging destructive deltas.
+    - Preserve archive folders as audit trail.

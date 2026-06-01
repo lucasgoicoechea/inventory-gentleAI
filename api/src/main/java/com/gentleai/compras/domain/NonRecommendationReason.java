@@ -1,0 +1,11 @@
+package com.gentleai.compras.domain;
+
+public enum NonRecommendationReason {
+    NO_PURCHASE_NEEDED,
+    REQUIRED_FIELD_MISSING,
+    REQUIRED_FIELD_INVALID,
+    BUNDLE_UNIT_MISSING,
+    BUNDLE_UNIT_INVALID,
+    ADJUSTMENT_ABOVE_TOLERANCE,
+    SELECTED_MULTIPLE_ZERO
+}

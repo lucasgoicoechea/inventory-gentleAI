@@ -1,0 +1,1478 @@
+
+--- PAGE 1 ---
+Requerimientos  Funcionales  —  Módulo  de  
+Compras
+ 
+Inventario
+ 
+IA
+ 
+Draft  final  consolidado   
+1.  Contexto  
+Inventario  IA  es  un  sistema  orientado  a  asistir  la  toma  de  decisiones  de  inventario  mediante  
+recomendaciones
+ 
+accionables,
+ 
+explicables
+ 
+y
+ 
+revisables
+ 
+por
+ 
+usuarios
+ 
+de
+ 
+negocio.
+ 
+El  alcance  de  este  documento  se  concentra  en  el  módulo  de  compras ,  cuyo  objetivo  es  
+generar
+ 
+una
+ 
+recomendación
+ 
+de
+ 
+compra
+ 
+por
+ 
+artículo/SKU
+,
+ 
+considerando
+ 
+información
+ 
+operativa
+ 
+disponible
+ 
+y
+ 
+reglas
+ 
+de
+ 
+negocio
+ 
+trazables.
+ 
+El  sistema  no  emite  compras,  no  ejecuta  compras  y  no  reemplaza  al  sistema  transaccional.  Su  
+función
+ 
+es
+ 
+calcular
+ 
+y
+ 
+presentar
+ 
+una
+ 
+cantidad
+ 
+sugerida
+ 
+final
+ 
+de
+ 
+compra
+ 
+para
+ 
+que
+ 
+un
+ 
+usuario
+ 
+de
+ 
+compras
+ 
+pueda
+ 
+revisarla.
+ 
+La  recomendación  debe  permitir  responder:  
+qué  SKU  requiere  compra,  qué  cantidad  final  se  sugiere  comprar,  a  qué  proveedor  
+corresponde
+ 
+y
+ 
+bajo
+ 
+qué
+ 
+agrupación
+ 
+operativa
+ 
+debe
+ 
+revisarse.
+ 
+División  queda  excluida  globalmente  del  modelo  funcional.  No  participa  en  inputs  
+funcionales,
+ 
+reglas,
+ 
+cálculo,
+ 
+agrupación,
+ 
+visualización,
+ 
+exportación,
+ 
+criterios
+ 
+de
+ 
+aceptación
+ 
+ni
+ 
+explicación.
+ 
+ 
+2.  Objetivo  
+El  objetivo  del  módulo  es  generar  una  cantidad  sugerida  final  de  compra  por  artículo/SKU ,  
+asociada
+ 
+a
+ 
+su
+ 
+proveedor
+ 
+principal
+ 
+y
+ 
+agrupada
+ 
+operativamente
+ 
+por
+ 
+proveedor
+ 
++
+ 
+familia
+.
+ 
+La  recomendación  deberá  considerar:  
+ 
+
+--- PAGE 2 ---
+Elemento  Uso  
+Stock  actual  consolidado  Determinar  stock  disponible  actual  
+Stock  objetivo  a  mantener  Definir  nivel  objetivo  de  inventario  
+Demanda  mensual  estimada  
+Calcular  consumo  durante  días  de  reposición  
+Días  de  reposición  proveedor  
+Calcular  período  de  reposición  externo  
+Días  de  reposición  interno  Calcular  período  interno  de  recepción/procesamiento/disponibilidad  
+Unidad  de  bulto  Ajustar  la  cantidad  sugerida  a  una  cantidad  operativamente  comprable  
+Proveedor  principal  Asociar  la  recomendación  al  proveedor  correspondiente  
+Familia  Agrupar  recomendaciones  por  lógica  operativa  
+Umbrales  de  tolerancia  Clasificar  recomendación  normal,  con  advertencia  o  no  recomendada  
+La  salida  principal  para  el  usuario  será  la  cantidad  sugerida  final .  
+Los  valores  intermedios  del  cálculo  deberán  estar  disponibles  como  información  de  soporte,  
+explicación
+ 
+o
+ 
+trazabilidad,
+ 
+pero
+ 
+no
+ 
+reemplazan
+ 
+la
+ 
+recomendación
+ 
+final.
+ 
+ 
+3.  Principio  rector  de  alcance  
+El  sistema  debe  demostrar  una  capacidad  mínima  y  concreta:  
+Dado  un  conjunto  de  artículos/SKU,  su  stock  actual  consolidado,  stock  objetivo  a  
+mantener,
+ 
+demanda
+ 
+mensual
+ 
+estimada,
+ 
+días
+ 
+de
+ 
+reposición
+ 
+proveedor,
+ 
+días
+ 
+de
+ 
+reposición
+ 
+interno,
+ 
+proveedor
+ 
+principal,
+ 
+familia
+ 
+y
+ 
+unidad
+ 
+de
+ 
+bulto,
+ 
+el
+ 
+sistema
+ 
+debe
+ 
+calcular
+ 
+una
+ 
+recomendación
+ 
+final
+ 
+de
+ 
+compra
+ 
+y
+ 
+agruparla
+ 
+por
+ 
+proveedor
+ 
++
+ 
+familia.
+ 
+Toda  funcionalidad  que  no  contribuya  directamente  a  calcular,  explicar,  revisar,  visualizar  o  
+exportar
+ 
+esa
+ 
+recomendación
+ 
+queda
+ 
+fuera
+ 
+del
+ 
+alcance.
+ 
+ 
+
+--- PAGE 3 ---
+4.  Alcance  funcional  incluido  
+El  alcance  funcional  incluye:  
+1.  Lectura  y  carga  de  un  dataset  de  artículos/SKU.  2.  Identificación  de  proveedor  principal  por  SKU.  3.  Identificación  de  familia  por  SKU.  4.  Lectura  de  stock  actual  consolidado  por  SKU.  5.  Lectura  de  stock  objetivo  a  mantener  por  SKU.  6.  Lectura  de  demanda  mensual  estimada  por  SKU.  7.  Lectura  de  días  de  reposición  proveedor.  8.  Lectura  de  días  de  reposición  interno.  9.  Lectura  de  unidad  de  bulto  por  SKU.  10.  Validación  de  datos  obligatorios.  11.  Aviso  de  datos  obligatorios  faltantes  o  inválidos.  12.  Cálculo  de  demanda  diaria  de  reposición  a  partir  de  demanda  mensual.  13.  Cálculo  de  días  totales  de  reposición.  14.  Cálculo  de  consumo  esperado  durante  reposición.  15.  Cálculo  de  stock  requerido  total.  16.  Cálculo  de  cantidad  sugerida  base.  17.  Evaluación  de  múltiplos  de  bulto.  18.  Ajuste  de  la  cantidad  sugerida  base  al  múltiplo  de  bulto  más  cercano.  19.  Clasificación  de  la  recomendación  según  tolerancia  del  ajuste.  20.  Generación  de  cantidad  sugerida  final.  21.  Visualización  de  detalle  por  SKU.  22.  Visualización  de  agrupación  por  proveedor  +  familia.  23.  Exportación  de  recomendaciones  en  CSV  operativo.  24.  Generación  de  reporte  de  control  con  SKUs  no  recomendados  y  motivos.  25.  Explicación  mínima  de  cada  recomendación.  26.  Revisión  y  edicion  manual  del  resultado  por  parte  del  usuario.  
+ 
+5.  Fuera  de  alcance  
+Queda  fuera  de  alcance:  
+1.  Emisión  automática  de  órdenes  de  compra.  2.  Creación,  edición,  aprobación  o  versionado  de  órdenes  de  compra.  3.  Automatización  de  ejecución  de  compras.  4.  Integración  completa  con  ERP,  POS,  WMS  u  otros  sistemas  transaccionales.  5.  Forecast  avanzado  de  demanda.  6.  Cálculo  de  demanda  mediante  modelos  predictivos.  7.  Cálculo  de  demanda  a  partir  de  ventas  históricas  dentro  del  sistema.  
+
+--- PAGE 4 ---
+8.  Cálculo  de  demanda  a  partir  de  rotación  dentro  del  sistema.  9.  Optimización  financiera  avanzada.  10.  Simulación  de  escenarios.  11.  Gestión  de  múltiples  depósitos.  12.  Transferencias  entre  sucursales.  13.  Reposición  a  tiendas  o  puntos  de  venta.  14.  Distribución  compleja  de  stock.  15.  Gestión  de  inventario  inmovilizado.  16.  Promociones,  liquidaciones  o  acciones  comerciales.  17.  Evaluación  avanzada  de  proveedores.  18.  Selección  automática  entre  múltiples  proveedores.  19.  Flujos  complejos  de  aprobación.  20.  Gestión  de  excepciones  operativas  complejas.  21.  Uso  de  división  en  cualquier  parte  del  modelo  funcional.  
+El  sistema  genera  recomendaciones  de  compra ,  no  órdenes  de  compra.  
+ 
+6.  Usuario  objetivo  
+Usuario  principal  
+Usuario  del  área  de  compras  responsable  de  revisar  necesidades  de  abastecimiento  y  preparar  
+decisiones
+ 
+de
+ 
+compra.
+ 
+Usuarios  de  validación  
+Usuario  Responsabilidad  
+Experto  de  negocio  
+Validar  que  la  lógica  de  cálculo,  ajuste  por  bulto,  clasificación  y  agrupación  refleje  la  operación  real  
+Equipo  técnico  
+Validar  que  el  dataset  pueda  procesarse  y  que  los  datos  requeridos  estén  disponibles  
+QA  Validar  consistencia  de  resultados  frente  a  casos  normales,  casos  con  advertencia,  casos  no  recomendados  y  casos  con  datos  faltantes   
+7.  Supuestos  operativos  
+1.  El  cálculo  se  realiza  a  nivel  artículo/SKU.  2.  El  dataset  contiene  stock  actual  consolidado  por  SKU.  
+
+--- PAGE 5 ---
+3.  No  se  gestionan  múltiples  depósitos  dentro  de  la  lógica  de  cálculo.  4.  Si  el  stock  original  proviene  de  centros  de  costo,  la  consolidación  ya  está  resuelta  en  el  
+dataset.
+ 5.  Cada  SKU  tiene  un  único  proveedor  principal.  6.  Cada  SKU  pertenece  a  una  familia.  7.  La  agrupación  operativa  es  proveedor  +  familia.  8.  División  queda  totalmente  excluida.  9.  El  dataset  contiene  stock  objetivo  a  mantener  por  SKU.  10.  El  dataset  contiene  demanda  mensual  estimada  por  SKU.  11.  La  demanda  mensual  estimada  se  utiliza  para  calcular  demanda  diaria  de  reposición.  12.  La  demanda  mensual  estimada  debe  mostrarse  en  el  output.  13.  La  demanda  diaria  se  calcula  solo  como  variable  intermedia  para  estimar  consumo  
+durante
+ 
+reposición.
+ 14.  El  sistema  debe  considerar  días  de  reposición  proveedor.  15.  El  sistema  debe  considerar  días  de  reposición  interno.  16.  La  unidad  de  bulto  es  obligatoria  para  generar  recomendación.  17.  Unidad  de  bulto  =  1  es  válida  solo  si  viene  explícitamente  informada  en  el  dataset.  18.  Si  falta  unidad  de  bulto,  el  SKU  se  marca  como  dato  faltante  y  no  se  muestra  como  
+recomendación
+ 
+de
+ 
+compra.
+ 19.  Si  falta  cualquier  dato  obligatorio,  el  sistema  debe  avisar  al  usuario.  20.  Si  falta  cualquier  dato  obligatorio,  el  SKU  no  debe  mostrarse  como  recomendación  de  
+compra.
+ 21.  Si  el  ajuste  al  múltiplo  más  cercano  supera  el  35%,  el  SKU  no  debe  mostrarse  como  
+recomendación
+ 
+de
+ 
+compra.
+ 22.  Si  el  múltiplo  seleccionado  fuera  0,  el  SKU  debe  tratarse  como  no  recomendado.  23.  El  output  principal  es  la  cantidad  sugerida  final.  24.  Los  SKUs  no  recomendados  no  aparecen  en  el  CSV  operativo.  25.  Los  SKUs  no  recomendados  aparecen  en  un  reporte  de  control  o  validación  con  sus  
+motivos.
+ 
+ 
+8.  Inputs  requeridos  
+Input  Obligatorio  Descripción  Uso  funcional  
+Artículo  /  SKU  Sí  Identificador  único  del  producto  
+Base  del  cálculo  
+Descripción  del  artículo  
+Sí  Nombre  o  descripción  legible  Revisión  del  usuario  
+Familia  Sí  Agrupación  operativa/comercial  
+Agrupación  proveedor  +  familia  
+
+--- PAGE 6 ---
+Proveedor  principal  
+Sí  Proveedor  asociado  al  SKU  Agrupación  y  recomendación  
+Stock  actual  consolidado  
+Sí  Stock  disponible  consolidado  del  SKU  
+Cálculo  de  necesidad  
+Stock  objetivo  a  mantener  
+Sí  Nivel  objetivo  de  inventario  para  el  SKU  
+Cálculo  de  stock  requerido  
+Demanda  mensual  estimada  
+Sí  Consumo  mensual  estimado  o  definido  para  el  SKU  
+Cálculo  de  demanda  diaria  de  reposición  y  output  
+Días  de  reposición  proveedor  
+Sí  Días  requeridos  para  abastecimiento  externo  
+Cálculo  de  días  totales  de  reposición  
+Días  de  reposición  interno  
+Sí  Días  internos  de  recepción,  procesamiento  o  disponibilidad  
+Cálculo  de  días  totales  de  reposición  
+Unidad  de  bulto  Sí  Múltiplo  operativo  de  compra  Ajuste  de  cantidad  final  
+Unidad  de  negocio  
+Opcional  /  informativa  
+Unidad  asociada  al  SKU  o  stock  
+No  afecta  cálculo  
+Centro  de  costo  No  requerido  para  cálculo  
+Puede  ser  origen  del  stock  El  dataset  ya  trae  stock  consolidado  
+División  No  Excluida  globalmente  No  se  usa   
+9.  Validación  de  datos  obligatorios  
+Antes  de  calcular  una  recomendación,  el  sistema  debe  validar  que  cada  SKU  tenga  los  datos  
+obligatorios
+ 
+requeridos.
+ 
+9.1  Datos  obligatorios  mínimos  
+●  SKU.  ●  Familia.  ●  Proveedor  principal.  ●  Stock  actual  consolidado.  ●  Stock  objetivo  a  mantener.  ●  Demanda  mensual  estimada.  
+
+--- PAGE 7 ---
+●  Días  de  reposición  proveedor.  ●  Días  de  reposición  interno.  ●  Unidad  de  bulto.  
+9.2  Regla  general  
+Si  falta  un  dato  obligatorio,  el  SKU  no  debe  generar  recomendación  de  compra.  
+El  sistema  debe  informar  al  usuario  que  el  SKU  no  fue  recomendado  por  dato  faltante,  
+indicando
+ 
+qué
+ 
+campo
+ 
+falta.
+ 
+Esto  evita  que  el  usuario  interprete  erróneamente  que  no  hay  recomendación  porque  el  stock  
+está
+ 
+correctamente
+ 
+cubierto.
+ 
+9.3  Casos  específicos  
+Caso  Tratamiento  
+Falta  stock  actual  consolidado  No  recomendar  e  informar  dato  faltante  
+Falta  stock  objetivo  a  mantener  No  recomendar  e  informar  dato  faltante  
+Falta  demanda  mensual  estimada  No  recomendar  e  informar  dato  faltante  
+Falta  días  de  reposición  proveedor  No  recomendar  e  informar  dato  faltante  
+Falta  días  de  reposición  interno  No  recomendar  e  informar  dato  faltante  
+Falta  unidad  de  bulto  No  recomendar  e  informar  dato  faltante  
+Unidad  de  bulto  =  1  informada  explícitamente  Válida  
+Unidad  de  bulto  ausente  No  asumir  1  
+Unidad  de  bulto  =  0  Inválida,  no  recomendar  
+Valor  negativo  en  campos  numéricos  obligatorios  
+Inválido,  no  recomendar  
+ 
+
+--- PAGE 8 ---
+10.  Output  esperado  
+El  resultado  principal  será  una  recomendación  de  compra  por  SKU ,  mostrando  como  dato  
+central
+ 
+la
+ 
+cantidad
+ 
+sugerida
+ 
+final
+.
+ 
+ 
+10.1  Detalle  por  SKU  
+Campo  Descripción  
+Artículo  /  SKU  Identificador  del  producto  
+Descripción  Nombre  del  producto  
+Familia  Familia  asociada  
+Proveedor  Proveedor  principal  
+Stock  actual  consolidado  Stock  considerado  
+Stock  objetivo  a  mantener  Stock  objetivo  informado  
+Demanda  mensual  estimada  Demanda  mensual  utilizada  para  el  cálculo  
+Días  de  reposición  proveedor  
+Días  considerados  para  reposición  externa  
+Días  de  reposición  interno  Días  considerados  para  reposición  interna  
+Unidad  de  bulto  Múltiplo  operativo  de  compra  
+Cantidad  sugerida  final  Cantidad  final  recomendada  al  usuario  
+Estado  de  recomendación  Normal  /  con  advertencia  
+Motivo  Explicación  breve  de  la  recomendación  
+Información  de  soporte  Detalle  de  cálculo  disponible  para  revisión   
+10.2  Información  de  soporte  
+Estos  datos  pueden  estar  disponibles  en  detalle  expandido,  nota,  tooltip,  vista  técnica  o  CSV.  
+Campo  de  soporte  Descripción  
+
+--- PAGE 9 ---
+Demanda  diaria  de  reposición  Demanda  mensual  estimada  /  30  
+Días  totales  de  reposición  Días  de  reposición  proveedor  +  días  de  reposición  interno  
+Consumo  esperado  durante  reposición  
+Demanda  diaria  de  reposición  ×  días  totales  de  reposición  
+Stock  requerido  total  Stock  objetivo  a  mantener  +  consumo  esperado  durante  reposición  
+Cantidad  sugerida  base  Cantidad  previa  al  ajuste  por  bulto  
+Múltiplo  inferior  evaluado  Múltiplo  inferior  más  cercano  
+Múltiplo  superior  evaluado  Múltiplo  superior  más  cercano  
+Múltiplo  seleccionado  Múltiplo  elegido  por  cercanía  
+Diferencia  porcentual  Diferencia  entre  cantidad  base  y  múltiplo  seleccionado  
+Tipo  de  ajuste  aplicado  Sin  ajuste  /  ajuste  hacia  abajo  /  ajuste  hacia  arriba  
+Motivo  técnico  Explicación  de  la  regla  aplicada  
+La  cantidad  sugerida  final  debe  ser  el  dato  principal  de  salida.  
+ 
+10.3  Vista  agrupada  de  recomendación  
+La  vista  agrupada  deberá  presentar  las  recomendaciones  organizadas  por  proveedor  +  
+familia
+,
+ 
+en
+ 
+un
+ 
+formato
+ 
+operativo
+ 
+que
+ 
+facilite
+ 
+su
+ 
+revisión
+ 
+por
+ 
+parte
+ 
+del
+ 
+usuario
+ 
+de
+ 
+compras.
+ 
+Cada  combinación  de  proveedor  +  familia  deberá  generar  un  grupo  independiente  de  
+recomendación.
+ 
+Cada  grupo  de  recomendación  deberá  contener  un  encabezado  y  un  cuerpo  de  detalle .  
+Encabezado  del  grupo  
+Campo  Descripción  
+Proveedor  Proveedor  principal  asociado  a  los  SKUs  del  grupo  
+Familia  Familia  de  producto  correspondiente  
+
+--- PAGE 10 ---
+Fecha  Fecha  de  generación  de  la  recomendación  
+Nro.  de  comprobante  
+Identificador  interno  de  la  recomendación  agrupada  
+Cuerpo  del  grupo  
+Campo  Descripción  
+SKU  Identificador  del  artículo  
+Descripción  Descripción  legible  del  artículo  
+Cantidad  sugerida  
+Cantidad  sugerida  final  de  compra  
+La  vista  agrupada  no  constituye  una  orden  de  compra  ni  implica  ejecución  de  compra.  El  Nro.  
+de
+ 
+comprobante
+ 
+será
+ 
+utilizado
+ 
+únicamente
+ 
+como
+ 
+identificador
+ 
+interno
+ 
+de
+ 
+trazabilidad
+ 
+de
+ 
+la
+ 
+recomendación
+ 
+agrupada.
+ 
+   
+ 
+ 
+10.4  CSV  operativo  
+El  CSV  operativo  debe  incluir  únicamente  SKUs  con  recomendación  de  compra.  
+No  debe  incluir:  
+●  SKUs  sin  necesidad  de  compra.  ●  SKUs  no  recomendados  por  falta  de  datos.  ●  SKUs  no  recomendados  por  unidad  de  bulto  inválida.  ●  SKUs  no  recomendados  por  ajuste  superior  al  35%.  ●  SKUs  cuyo  múltiplo  seleccionado  sea  0.  
+Campos  mínimos  sugeridos  para  CSV  operativo:  
+Campo  
+SKU  
+
+--- PAGE 11 ---
+Descripción  
+Familia  
+Proveedor  
+Stock  actual  consolidado  
+Stock  objetivo  a  mantener  
+Demanda  mensual  estimada  
+Días  de  reposición  proveedor  
+Días  de  reposición  interno  
+Unidad  de  bulto  
+Cantidad  sugerida  final  
+Estado  de  recomendación  
+Motivo   
+10.5  Reporte  de  control  /  validación  
+El  reporte  de  control  debe  incluir  SKUs  no  recomendados  y  sus  motivos.  
+Debe  permitir  que  el  usuario  identifique  información  faltante,  inválida  o  condiciones  que  
+impidieron
+ 
+generar
+ 
+recomendación.
+ 
+Campos  mínimos  sugeridos  para  reporte  de  control:  
+Campo  
+SKU  
+Descripción  
+Familia  
+Proveedor  
+Estado  de  validación  
+Motivo  de  no  recomendación  
+
+--- PAGE 12 ---
+Campo  faltante  o  inválido  
+Valor  recibido,  si  aplica  
+Acción  sugerida  
+Motivos  posibles:  
+Motivo  Descripción  
+Sin  necesidad  de  compra  La  cantidad  sugerida  base  es  0  
+Dato  obligatorio  faltante  Falta  uno  o  más  campos  requeridos  
+Dato  obligatorio  inválido  Existe  un  valor  inválido,  por  ejemplo  unidad  de  bulto  =  0  
+Unidad  de  bulto  faltante  No  se  puede  ajustar  la  cantidad  a  múltiplo  operativo  
+Ajuste  superior  a  tolerancia  máxima  
+La  diferencia  al  múltiplo  más  cercano  supera  35%  
+Múltiplo  seleccionado  igual  a  0  El  ajuste  llevaría  la  recomendación  a  0   
+11.  Reglas  de  cálculo  
+RN-01  —  Demanda  diaria  de  reposición  
+La  demanda  diaria  de  reposición  se  calcula  a  partir  de  la  demanda  mensual  estimada.  
+demanda  diaria  de  reposición  =  demanda  mensual  estimada  /  30  
+Esta  demanda  diaria  se  utiliza  únicamente  como  variable  intermedia  para  calcular  el  consumo  
+esperado
+ 
+durante
+ 
+los
+ 
+días
+ 
+de
+ 
+reposición.
+ 
+La  demanda  mensual  estimada  sigue  siendo  el  input  de  negocio  y  debe  mostrarse  en  el  output.  
+ 
+RN-02  —  Días  totales  de  reposición  
+
+--- PAGE 13 ---
+Los  días  totales  de  reposición  se  calculan  como  la  suma  de  los  días  de  reposición  proveedor  y  
+los
+ 
+días
+ 
+de
+ 
+reposición
+ 
+interno.
+ 
+días  totales  de  reposición  =  días  de  reposición  proveedor  +  días  de  reposición  interno   
+RN-03  —  Consumo  esperado  durante  reposición  
+El  consumo  esperado  durante  reposición  representa  las  unidades  que  se  espera  consumir  
+mientras
+ 
+se
+ 
+completa
+ 
+el
+ 
+ciclo
+ 
+de
+ 
+reposición.
+ 
+consumo  esperado  durante  reposición  =  demanda  diaria  de  reposición  ×  días  totales  de  reposición   
+RN-04  —  Stock  requerido  total  
+El  stock  requerido  total  representa  la  cantidad  que  el  sistema  considera  necesaria  antes  de  
+descontar
+ 
+el
+ 
+stock
+ 
+actual.
+ 
+stock  requerido  total  =  stock  objetivo  a  mantener  +  consumo  esperado  durante  reposición   
+RN-05  —  Cantidad  sugerida  base  
+La  cantidad  sugerida  base  se  calcula  comparando  el  stock  requerido  total  contra  el  stock  actual  
+consolidado.
+ 
+cantidad  sugerida  base  =  máximo(0,  stock  requerido  total  -  stock  actual  consolidado)  
+Si  la  cantidad  sugerida  base  es  igual  a  cero,  no  se  genera  recomendación  de  compra  para  ese  
+SKU.
+ 
+ 
+12.  Reglas  de  ajuste  por  bulto  y  
+clasificación
+ 
+
+--- PAGE 14 ---
+RN-06  —  Unidad  de  bulto  obligatoria  
+La  unidad  de  bulto  es  obligatoria  para  generar  una  recomendación  de  compra  operativamente  
+válida.
+ 
+Si  la  unidad  de  bulto  está  ausente,  es  igual  a  cero  o  no  es  válida,  el  SKU  debe  marcarse  como  
+dato
+ 
+faltante
+ 
+o
+ 
+inválido
+ 
+y
+ 
+no
+ 
+debe
+ 
+generar
+ 
+recomendación
+ 
+de
+ 
+compra.
+ 
+Unidad  de  bulto  =  1  es  válida  solo  si  viene  explícitamente  informada  en  el  dataset.  
+ 
+RN-07  —  Evaluación  de  múltiplos  de  bulto  
+Cuando  la  cantidad  sugerida  base  sea  mayor  que  cero  y  exista  unidad  de  bulto  válida,  el  
+sistema
+ 
+debe
+ 
+evaluar
+ 
+si
+ 
+la
+ 
+cantidad
+ 
+sugerida
+ 
+base
+ 
+coincide
+ 
+con
+ 
+un
+ 
+múltiplo
+ 
+de
+ 
+bulto.
+ 
+Si  coincide,  la  cantidad  sugerida  final  será  igual  a  la  cantidad  sugerida  base  y  el  estado  será  
+normal.
+ 
+Si  no  coincide,  el  sistema  debe  calcular:  
+múltiplo  inferior  =  mayor  múltiplo  de  bulto  menor  que  cantidad  sugerida  base   múltiplo  superior  =  menor  múltiplo  de  bulto  mayor  que  cantidad  sugerida  base  
+Si  el  múltiplo  inferior  fuera  0  y  resultara  seleccionado,  el  SKU  debe  tratarse  como  no  
+recomendado.
+ 
+ 
+RN-08  —  Ajuste  al  múltiplo  más  cercano  
+El  sistema  debe  comparar  la  cantidad  sugerida  base  contra  el  múltiplo  inferior  y  el  múltiplo  
+superior.
+ 
+La  diferencia  porcentual  se  calcula  así:  
+diferencia  %  =  abs(cantidad  sugerida  base  -  múltiplo  evaluado)  /  cantidad  sugerida  base  
+
+--- PAGE 15 ---
+×  100  
+El  sistema  debe  seleccionar  el  múltiplo  con  menor  diferencia  porcentual.  
+La  cantidad  sugerida  final  será  el  múltiplo  seleccionado  si:  
+●  la  diferencia  se  encuentra  dentro  de  los  rangos  permitidos  de  clasificación;  ●  el  múltiplo  seleccionado  es  mayor  que  0.  
+ 
+RN-09  —  Clasificación  por  tolerancia  de  ajuste  
+La  recomendación  se  clasifica  según  la  diferencia  porcentual  entre  la  cantidad  sugerida  base  y  
+el
+ 
+múltiplo
+ 
+seleccionado.
+ 
+Diferencia  porcentual  Tratamiento  Estado  
+0%  No  requiere  ajuste  Normal  
+Mayor  a  0%  y  hasta  20%  
+Se  ajusta  al  múltiplo  más  cercano  Normal  
+20,01%  a  35%  Se  ajusta  al  múltiplo  más  cercano,  pero  requiere  revisión  
+Con  advertencia  
+Mayor  a  35%  No  se  genera  recomendación  de  compra  No  recomendada   
+RN-10  —  Cantidad  sugerida  final  
+La  cantidad  sugerida  final  es  la  cantidad  principal  que  se  presenta  al  usuario.  
+La  cantidad  sugerida  final  será:  
+●  igual  a  la  cantidad  sugerida  base,  si  ya  coincide  con  la  unidad  de  bulto;  ●  igual  al  múltiplo  más  cercano,  si  la  diferencia  es  menor  o  igual  al  35%;  ●  no  aplicable,  si  la  diferencia  supera  el  35%;  ●  no  aplicable,  si  falta  unidad  de  bulto;  ●  no  aplicable,  si  falta  cualquier  campo  obligatorio;  ●  no  aplicable,  si  el  múltiplo  seleccionado  fuera  0;  ●  no  aplicable,  si  la  cantidad  sugerida  base  es  cero.  
+ 
+
+--- PAGE 16 ---
+13.  Reglas  de  negocio  generales  
+RN-11  —  Stock  actual  consolidado  
+El  cálculo  utiliza  stock  actual  consolidado  por  SKU.  
+Si  el  stock  original  existe  desagregado  por  centro  de  costo,  sucursal  u  otra  dimensión,  esa  
+desagregación
+ 
+no
+ 
+participa
+ 
+en
+ 
+la
+ 
+regla
+ 
+de
+ 
+cálculo
+ 
+cuando
+ 
+el
+ 
+dataset
+ 
+ya
+ 
+entrega
+ 
+el
+ 
+stock
+ 
+consolidado.
+ 
+ 
+RN-12  —  Stock  objetivo  a  mantener  
+El  stock  objetivo  a  mantener  representa  el  nivel  deseado  de  inventario  que  se  quiere  preservar  
+para
+ 
+el
+ 
+SKU.
+ 
+Este  valor  no  reemplaza  la  demanda  mensual  estimada  ni  los  días  de  reposición.  
+La  regla  de  cálculo  debe  considerar  estos  datos  de  manera  conjunta.  
+ 
+RN-13  —  Demanda  mensual  estimada  
+La  demanda  mensual  estimada  representa  el  consumo  mensual  esperado  o  definido  para  el  
+SKU.
+ 
+Debe  utilizarse  en  el  cálculo.  
+Debe  mostrarse  en  el  output.  
+La  demanda  mensual  estimada  se  utiliza  para  calcular  una  demanda  diaria  de  reposición,  
+dividiéndola
+ 
+por
+ 
+30,
+ 
+únicamente
+ 
+como
+ 
+variable
+ 
+intermedia
+ 
+del
+ 
+cálculo.
+ 
+ 
+RN-14  —  Días  de  reposición  proveedor  
+Los  días  de  reposición  proveedor  representan  el  tiempo  asociado  al  abastecimiento  externo  del  
+SKU.
+ 
+
+--- PAGE 17 ---
+Deben  considerarse  en  la  regla  de  cálculo.  
+Si  faltan,  el  SKU  no  debe  generar  recomendación  y  el  sistema  debe  informar  el  dato  faltante.  
+ 
+RN-15  —  Días  de  reposición  interno  
+Los  días  de  reposición  interno  representan  el  tiempo  propio  de  recepción,  procesamiento  o  
+disponibilidad
+ 
+interna.
+ 
+Deben  considerarse  en  la  regla  de  cálculo.  
+Si  faltan,  el  SKU  no  debe  generar  recomendación  y  el  sistema  debe  informar  el  dato  faltante.  
+ 
+RN-16  —  Proveedor  principal  por  SKU  
+Cada  SKU  debe  tener  un  proveedor  principal  asociado.  
+La  recomendación  de  compra  se  genera  contra  ese  proveedor.  
+La  selección  entre  múltiples  proveedores  queda  fuera  de  la  regla.  
+ 
+RN-17  —  Familia  como  agrupador  operativo  
+Cada  SKU  debe  estar  asociado  a  una  familia.  
+La  familia  se  utiliza  junto  con  el  proveedor  para  agrupar  recomendaciones  de  compra.  
+ 
+RN-18  —  Agrupación  por  proveedor  +  familia  
+Las  recomendaciones  de  compra  se  agrupan  por  proveedor  +  familia.  
+Un  mismo  proveedor  puede  generar  más  de  un  grupo  si  abastece  artículos  de  distintas  familias.  
+ 
+
+--- PAGE 18 ---
+RN-19  —  Exclusión  global  de  división  
+División  queda  excluida  de  manera  global.  
+No  participa  en:  
+●  inputs  funcionales;  ●  reglas  de  cálculo;  ●  reglas  de  negocio;  ●  agrupación;  ●  visualización;  ●  CSV;  ●  criterios  de  aceptación;  ●  explicación  de  recomendaciones;  ●  validación  funcional.  
+Si  el  dato  existiera  en  una  fuente  externa,  debe  ignorarse  funcionalmente.  
+ 
+RN-20  —  Recomendación  de  compra,  no  orden  de  
+compra
+ 
+El  sistema  genera  recomendaciones  de  compra.  
+No  debe  emitir,  crear,  editar,  aprobar,  versionar  ni  ejecutar  órdenes  de  compra.  
+ 
+RN-21  —  Datos  obligatorios  faltantes  
+Cuando  falte  un  dato  obligatorio,  el  sistema  debe  informar  la  situación.  
+El  SKU  afectado  no  debe  mostrarse  como  recomendación  de  compra.  
+La  notificación  o  reporte  debe  permitir  al  usuario  identificar  qué  información  debe  corregir  o  
+agregar.
+ 
+ 
+RN-22  —  SKUs  no  recomendados  
+Un  SKU  no  se  muestra  como  recomendación  de  compra  cuando:  
+
+--- PAGE 19 ---
+●  no  existe  necesidad  de  compra;  ●  falta  un  dato  obligatorio;  ●  existe  un  dato  obligatorio  inválido;  ●  falta  unidad  de  bulto;  ●  el  múltiplo  seleccionado  es  0;  ●  el  ajuste  al  múltiplo  más  cercano  supera  el  35%.  
+Los  SKUs  no  recomendados  deben  informarse  en  un  reporte  de  control  o  validación,  indicando  
+motivo.
+ 
+ 
+RN-23  —  Explicabilidad  mínima  
+Cada  recomendación  debe  poder  explicar:  
+●  stock  actual  consolidado  considerado;  ●  stock  objetivo  a  mantener;  ●  demanda  mensual  estimada;  ●  días  de  reposición  proveedor;  ●  días  de  reposición  interno;  ●  demanda  diaria  de  reposición;  ●  días  totales  de  reposición;  ●  consumo  esperado  durante  reposición;  ●  stock  requerido  total;  ●  cantidad  sugerida  base;  ●  unidad  de  bulto;  ●  múltiplo  inferior  evaluado;  ●  múltiplo  superior  evaluado;  ●  múltiplo  seleccionado;  ●  diferencia  porcentual;  ●  tipo  de  ajuste;  ●  estado  de  recomendación;  ●  cantidad  sugerida  final;  ●  motivo.  
+ 
+14.  Casos  de  uso  mínimos  
+CU-01  —  Generar  recomendación  de  compra  
+
+--- PAGE 20 ---
+Actor  principal:  usuario  de  compras.  
+Objetivo:  obtener  una  cantidad  final  sugerida  de  compra  por  SKU.  
+Flujo  principal  
+1.  El  usuario  carga  o  selecciona  el  dataset.  2.  El  sistema  identifica  SKU,  descripción,  familia  y  proveedor  principal.  3.  El  sistema  valida  campos  obligatorios.  4.  El  sistema  identifica  SKUs  con  datos  faltantes  o  inválidos.  5.  El  sistema  informa  al  usuario  los  SKUs  con  datos  faltantes  o  inválidos.  6.  El  sistema  excluye  de  la  recomendación  los  SKUs  sin  datos  obligatorios  suficientes.  7.  El  sistema  lee  stock  actual  consolidado.  8.  El  sistema  lee  stock  objetivo  a  mantener.  9.  El  sistema  lee  demanda  mensual  estimada.  10.  El  sistema  lee  días  de  reposición  proveedor.  11.  El  sistema  lee  días  de  reposición  interno.  12.  El  sistema  lee  unidad  de  bulto.  13.  El  sistema  calcula  demanda  diaria  de  reposición.  14.  El  sistema  calcula  días  totales  de  reposición.  15.  El  sistema  calcula  consumo  esperado  durante  reposición.  16.  El  sistema  calcula  stock  requerido  total.  17.  El  sistema  calcula  cantidad  sugerida  base.  18.  Si  la  cantidad  sugerida  base  es  cero,  el  SKU  no  genera  recomendación.  19.  Si  corresponde,  el  sistema  evalúa  múltiplo  inferior  y  superior.  20.  El  sistema  selecciona  el  múltiplo  más  cercano.  21.  Si  el  múltiplo  seleccionado  es  0,  el  SKU  no  genera  recomendación.  22.  El  sistema  clasifica  la  recomendación.  23.  Si  la  diferencia  supera  el  35%,  el  SKU  no  genera  recomendación.  24.  El  sistema  genera  cantidad  sugerida  final  cuando  corresponde.  25.  El  sistema  muestra  el  resultado.  
+Resultado  esperado  
+Listado  de  recomendaciones  de  compra  por  SKU  con  cantidad  sugerida  final.  
+ 
+CU-02  —  Visualizar  agrupación  de  recomendaciones  
+Actor  principal:  usuario  de  compras.  
+Objetivo:  revisar  las  recomendaciones  agrupadas  por  lógica  operativa.  
+
+--- PAGE 21 ---
+Flujo  principal  
+1.  El  sistema  toma  las  recomendaciones  generadas  por  SKU.  2.  Excluye  los  SKUs  sin  recomendación  de  compra.  3.  Agrupa  las  recomendaciones  por  proveedor  +  familia.  4.  Calcula  total  de  unidades  sugeridas  finales  por  grupo.  5.  Identifica  cantidad  de  SKUs  normales  y  con  advertencia.  6.  Presenta  la  vista  agrupada.  
+Resultado  esperado  
+Vista  agrupada  por  proveedor  +  familia.  
+ 
+CU-03  —  Revisar  explicación  de  una  recomendación  
+Actor  principal:  usuario  de  compras.  
+Objetivo:  entender  por  qué  el  sistema  sugirió  una  cantidad  final.  
+Flujo  principal  
+1.  El  usuario  selecciona  una  recomendación.  2.  El  sistema  muestra  stock  actual  consolidado.  3.  El  sistema  muestra  stock  objetivo  a  mantener.  4.  El  sistema  muestra  demanda  mensual  estimada.  5.  El  sistema  muestra  días  de  reposición  proveedor  e  interno.  6.  El  sistema  muestra  demanda  diaria  de  reposición.  7.  El  sistema  muestra  días  totales  de  reposición.  8.  El  sistema  muestra  consumo  esperado  durante  reposición.  9.  El  sistema  muestra  stock  requerido  total.  10.  El  sistema  muestra  cantidad  sugerida  base.  11.  El  sistema  muestra  unidad  de  bulto.  12.  El  sistema  muestra  múltiplos  evaluados.  13.  El  sistema  muestra  múltiplo  seleccionado.  14.  El  sistema  muestra  diferencia  porcentual.  15.  El  sistema  muestra  estado.  16.  El  sistema  muestra  cantidad  sugerida  final.  17.  El  sistema  muestra  motivo  en  lenguaje  de  negocio.  
+Resultado  esperado  
+El  usuario  puede  revisar  y  entender  la  recomendación.  
+
+--- PAGE 22 ---
+ 
+CU-04  —  Exportar  recomendaciones  a  CSV  operativo  
+Actor  principal:  usuario  de  compras.  
+Objetivo:  obtener  el  resultado  en  formato  exportable.  
+Flujo  principal  
+1.  El  usuario  genera  la  recomendación.  2.  El  sistema  presenta  el  resultado  en  pantalla.  3.  El  usuario  solicita  exportación.  4.  El  sistema  genera  un  CSV  operativo  con  SKUs  recomendados.  5.  El  sistema  excluye  del  CSV  operativo  los  SKUs  sin  recomendación.  6.  El  usuario  utiliza  el  archivo  como  insumo  de  revisión.  
+Resultado  esperado  
+Archivo  CSV  operativo  con  recomendaciones  de  compra.  
+ 
+CU-05  —  Informar  datos  faltantes  y  SKUs  no  
+recomendados
+ 
+Actor  principal:  usuario  de  compras.  
+Objetivo:  conocer  qué  SKUs  no  generaron  recomendación  y  por  qué  motivo.  
+Flujo  principal  
+1.  El  sistema  valida  los  datos  obligatorios  del  dataset.  2.  El  sistema  identifica  SKUs  con  datos  faltantes  o  inválidos.  3.  El  sistema  identifica  SKUs  sin  recomendación  por  reglas  de  cálculo  o  tolerancia.  4.  El  sistema  excluye  esos  SKUs  del  listado  de  recomendaciones.  5.  El  sistema  genera  un  reporte  de  control  o  validación.  6.  El  reporte  indica  motivo  de  no  recomendación.  7.  El  reporte  indica  campo  faltante  o  inválido  cuando  corresponda.  
+Resultado  esperado  
+
+--- PAGE 23 ---
+El  usuario  puede  corregir  o  completar  los  datos  necesarios,  o  revisar  por  qué  un  SKU  no  fue  
+recomendado.
+ 
+ 
+15.  Criterios  de  aceptación  
+1.  El  sistema  permite  procesar  un  dataset  de  artículos/SKU.  2.  Cada  recomendación  se  calcula  a  nivel  SKU.  3.  Cada  SKU  recomendado  tiene  proveedor  principal.  4.  Cada  SKU  recomendado  tiene  familia.  5.  División  no  participa  en  ninguna  regla,  cálculo,  agrupación,  visualización  ni  exportación.  6.  El  sistema  utiliza  stock  actual  consolidado  por  SKU.  7.  El  sistema  utiliza  stock  objetivo  a  mantener  por  SKU.  8.  El  sistema  utiliza  demanda  mensual  estimada  como  input  de  cálculo.  9.  El  sistema  muestra  demanda  mensual  estimada  en  el  output.  10.  El  sistema  calcula  demanda  diaria  de  reposición  como  demanda  mensual  estimada  /  30.  11.  El  sistema  utiliza  la  demanda  diaria  de  reposición  únicamente  como  variable  intermedia  
+para
+ 
+calcular
+ 
+consumo
+ 
+durante
+ 
+reposición.
+ 12.  El  sistema  utiliza  días  de  reposición  proveedor.  13.  El  sistema  utiliza  días  de  reposición  interno.  14.  El  sistema  calcula  días  totales  de  reposición  como  días  de  reposición  proveedor  +  días  
+de
+ 
+reposición
+ 
+interno.
+ 15.  El  sistema  calcula  consumo  esperado  durante  reposición  como  demanda  diaria  de  
+reposición
+ 
+×
+ 
+días
+ 
+totales
+ 
+de
+ 
+reposición.
+ 16.  El  sistema  calcula  stock  requerido  total  como  stock  objetivo  a  mantener  +  consumo  
+esperado
+ 
+durante
+ 
+reposición.
+ 17.  El  sistema  calcula  cantidad  sugerida  base  como  máximo  entre  cero  y  stock  requerido  
+total
+ 
+menos
+ 
+stock
+ 
+actual
+ 
+consolidado.
+ 18.  Si  la  cantidad  sugerida  base  es  cero,  el  SKU  no  se  muestra  como  recomendación  de  
+compra.
+ 19.  Si  falta  un  campo  obligatorio,  el  SKU  no  se  muestra  como  recomendación  de  compra.  20.  Si  falta  un  campo  obligatorio,  el  sistema  informa  al  usuario.  21.  Si  falta  unidad  de  bulto,  el  SKU  no  se  muestra  como  recomendación  de  compra.  22.  Unidad  de  bulto  =  1  es  válida  solo  si  viene  explícitamente  informada  en  el  dataset.  23.  Si  la  unidad  de  bulto  es  inválida,  el  SKU  no  se  muestra  como  recomendación  de  
+compra.
+ 24.  Si  la  cantidad  sugerida  base  coincide  con  un  múltiplo  de  bulto,  la  cantidad  sugerida  final  
+es
+ 
+igual
+ 
+a
+ 
+la
+ 
+cantidad
+ 
+sugerida
+ 
+base.
+ 25.  Si  la  cantidad  sugerida  base  no  coincide  con  el  bulto,  el  sistema  calcula  múltiplo  inferior  
+y
+ 
+múltiplo
+ 
+superior.
+ 26.  El  sistema  selecciona  el  múltiplo  con  menor  diferencia  porcentual.  
+
+--- PAGE 24 ---
+27.  Si  el  múltiplo  seleccionado  es  0,  el  SKU  no  se  muestra  como  recomendación  de  
+compra.
+ 28.  Si  la  diferencia  es  menor  o  igual  a  20%,  la  recomendación  se  muestra  como  normal.  29.  Si  la  diferencia  está  entre  20,01%  y  35%,  la  recomendación  se  muestra  con  advertencia.  30.  Si  la  diferencia  supera  35%,  el  SKU  no  se  muestra  como  recomendación  de  compra.  31.  La  cantidad  sugerida  final  es  el  dato  principal  mostrado  al  usuario.  32.  El  sistema  permite  revisar  información  de  soporte  del  cálculo.  33.  El  resultado  puede  visualizarse  en  pantalla.  34.  El  resultado  puede  exportarse  a  CSV  operativo.  35.  El  CSV  operativo  incluye  solo  SKUs  recomendados.  36.  El  sistema  genera  un  reporte  de  control  o  validación  para  SKUs  no  recomendados.  37.  El  reporte  de  control  indica  motivos  de  no  recomendación.  38.  Las  recomendaciones  se  agrupan  por  proveedor  +  familia.  39.  Las  recomendaciones  con  advertencia  se  incluyen  en  la  vista  agrupada.  40.  La  vista  agrupada  informa  la  cantidad  de  SKUs  con  advertencia.  41.  El  sistema  no  utiliza  la  palabra  ni  el  concepto  de  orden  de  compra  como  output  
+funcional.
+ 42.  El  sistema  no  emite  órdenes  de  compra.  43.  El  sistema  no  ejecuta  compras.  44.  El  sistema  no  calcula  forecast  avanzado.  45.  El  sistema  no  selecciona  entre  múltiples  proveedores.  46.  El  sistema  no  gestiona  múltiples  depósitos.  47.  El  sistema  permite  validar  al  menos  un  caso  normal.  48.  El  sistema  permite  validar  al  menos  un  caso  con  advertencia.  49.  El  sistema  permite  validar  al  menos  un  caso  sin  recomendación  por  superar  35%.  50.  El  sistema  permite  validar  al  menos  un  caso  sin  recomendación  por  falta  de  unidad  de  
+bulto.
+ 51.  El  sistema  permite  validar  al  menos  un  caso  sin  recomendación  por  campo  obligatorio  
+faltante.
+ 52.  El  sistema  permite  validar  al  menos  un  caso  sin  necesidad  de  compra.  53.  El  sistema  permite  validar  al  menos  un  caso  con  unidad  de  bulto  =  1  explícitamente  
+informada.
+ 
+ 
+16.  Ejemplos  de  cálculo  
+ 
+Ejemplo  1  —  Recomendación  normal  con  ajuste  hacia  
+abajo
+ 
+
+--- PAGE 25 ---
+Datos  de  entrada  
+Dato  Valor  
+Stock  actual  consolidado  60  
+Stock  objetivo  a  mantener  100  
+Demanda  mensual  estimada  
+300  
+Días  reposición  proveedor  5  
+Días  reposición  interno  2  
+Unidad  de  bulto  12  
+Cálculo  demanda  diaria  de  reposición  =  300  /  30  =  10   días  totales  de  reposición  =  5  +  2  =  7   consumo  esperado  durante  reposición  =  10  ×  7  =  70   stock  requerido  total  =  100  +  70  =  170   cantidad  sugerida  base  =  máximo(0,  170  -  60)  =  110  
+Evaluación  de  bulto  múltiplo  inferior  =  108   múltiplo  superior  =  120  
+Diferencias  diferencia  inferior  =  2  /  110  ×  100  =  1,82%   diferencia  superior  =  10  /  110  ×  100  =  9,09%  
+Resultado  cantidad  sugerida  final  =  108   estado  =  normal   tipo  de  ajuste  =  ajuste  hacia  abajo  
+
+--- PAGE 26 ---
+Motivo  
+Se  recomienda  comprar  108  unidades.  
+ 
+La
+ 
+cantidad
+ 
+base
+ 
+calculada
+ 
+fue
+ 
+110
+ 
+unidades
+ 
+y
+ 
+se
+ 
+ajustó
+ 
+al
+ 
+múltiplo
+ 
+de
+ 
+bulto
+ 
+más
+ 
+cercano,
+ 
+108,
+ 
+con
+ 
+una
+ 
+diferencia
+ 
+de
+ 
+1,82%.
+ 
+ 
+Ejemplo  2  —  Recomendación  normal  con  ajuste  hacia  
+arriba
+ 
+Datos  de  entrada  
+Dato  Valor  
+Stock  actual  consolidado  80  
+Stock  objetivo  a  mantener  100  
+Demanda  mensual  estimada  
+300  
+Días  reposición  proveedor  3  
+Días  reposición  interno  2  
+Unidad  de  bulto  12  
+Cálculo  demanda  diaria  de  reposición  =  300  /  30  =  10   días  totales  de  reposición  =  3  +  2  =  5   consumo  esperado  durante  reposición  =  10  ×  5  =  50   stock  requerido  total  =  100  +  50  =  150   cantidad  sugerida  base  =  máximo(0,  150  -  80)  =  70  
+Evaluación  de  bulto  múltiplo  inferior  =  60   múltiplo  superior  =  72  
+
+--- PAGE 27 ---
+Diferencias  diferencia  inferior  =  10  /  70  ×  100  =  14,29%   diferencia  superior  =  2  /  70  ×  100  =  2,86%  
+Resultado  cantidad  sugerida  final  =  72   estado  =  normal   tipo  de  ajuste  =  ajuste  hacia  arriba  
+Motivo  
+Se  recomienda  comprar  72  unidades.  
+ 
+La
+ 
+cantidad
+ 
+base
+ 
+calculada
+ 
+fue
+ 
+70
+ 
+unidades
+ 
+y
+ 
+se
+ 
+ajustó
+ 
+al
+ 
+múltiplo
+ 
+de
+ 
+bulto
+ 
+más
+ 
+cercano,
+ 
+72,
+ 
+con
+ 
+una
+ 
+diferencia
+ 
+de
+ 
+2,86%.
+ 
+ 
+Ejemplo  3  —  Recomendación  con  advertencia  
+Datos  de  entrada  
+Dato  Valor  
+Cantidad  sugerida  base  
+31  
+Unidad  de  bulto  24  
+Evaluación  de  bulto  múltiplo  inferior  =  24   múltiplo  superior  =  48  
+Diferencias  diferencia  inferior  =  7  /  31  ×  100  =  22,58%   diferencia  superior  =  17  /  31  ×  100  =  54,84%  
+Resultado  
+
+--- PAGE 28 ---
+cantidad  sugerida  final  =  24   estado  =  con  advertencia   tipo  de  ajuste  =  ajuste  hacia  abajo  
+Motivo  
+Se  recomienda  comprar  24  unidades  con  advertencia.  
+ 
+La
+ 
+cantidad
+ 
+base
+ 
+fue
+ 
+31
+ 
+unidades
+ 
+y
+ 
+el
+ 
+múltiplo
+ 
+más
+ 
+cercano
+ 
+es
+ 
+24,
+ 
+con
+ 
+una
+ 
+diferencia
+ 
+de
+ 
+22,58%,
+ 
+dentro
+ 
+del
+ 
+rango
+ 
+de
+ 
+advertencia.
+ 
+ 
+Ejemplo  4  —  No  recomendada  por  superar  tolerancia  
+Datos  de  entrada  
+Dato  Valor  
+Cantidad  sugerida  base  
+10  
+Unidad  de  bulto  24  
+Evaluación  de  bulto  múltiplo  inferior  =  0   múltiplo  superior  =  24  
+Diferencias  diferencia  inferior  =  10  /  10  ×  100  =  100%   diferencia  superior  =  14  /  10  ×  100  =  140%  
+Resultado  estado  =  no  recomendada   cantidad  sugerida  final  =  no  aplica  
+Motivo  
+
+--- PAGE 29 ---
+No  se  muestra  recomendación  de  compra  porque  el  ajuste  necesario  para  llegar  a  un  múltiplo  
+de
+ 
+bulto
+ 
+supera
+ 
+el
+ 
+35%.
+ 
+ 
+Ejemplo  5  —  No  recomendada  porque  el  múltiplo  
+seleccionado
+ 
+sería
+ 
+0
+ 
+Datos  de  entrada  
+Dato  Valor  
+Cantidad  sugerida  base  
+2  
+Unidad  de  bulto  3  
+Evaluación  de  bulto  múltiplo  inferior  =  0   múltiplo  superior  =  3  
+Diferencias  diferencia  inferior  =  2  /  2  ×  100  =  100%   diferencia  superior  =  1  /  2  ×  100  =  50%  
+Resultado  estado  =  no  recomendada   cantidad  sugerida  final  =  no  aplica  
+Motivo  
+No  se  muestra  recomendación  de  compra  porque  el  ajuste  al  múltiplo  de  bulto  más  cercano  
+supera
+ 
+el
+ 
+umbral
+ 
+máximo
+ 
+permitido.
+ 
+ 
+Ejemplo  6  —  Sin  necesidad  de  compra  
+
+--- PAGE 30 ---
+Datos  de  entrada  
+Dato  Valor  
+Stock  actual  consolidado  200  
+Stock  objetivo  a  mantener  100  
+Demanda  mensual  estimada  
+300  
+Días  reposición  proveedor  5  
+Días  reposición  interno  2  
+Cálculo  demanda  diaria  de  reposición  =  300  /  30  =  10   días  totales  de  reposición  =  5  +  2  =  7   consumo  esperado  durante  reposición  =  10  ×  7  =  70   stock  requerido  total  =  100  +  70  =  170   cantidad  sugerida  base  =  máximo(0,  170  -  200)  =  0  
+Resultado  no  se  muestra  recomendación  de  compra  
+Motivo  
+El  stock  actual  consolidado  cubre  el  stock  requerido  total.  
+ 
+Ejemplo  7  —  No  recomendada  por  dato  faltante  
+Datos  de  entrada  
+Dato  Valor  
+SKU  SKU-001  
+Stock  actual  consolidado  60  
+
+--- PAGE 31 ---
+Stock  objetivo  a  mantener  100  
+Demanda  mensual  estimada  
+300  
+Días  reposición  proveedor  5  
+Días  reposición  interno  Faltante  
+Unidad  de  bulto  12  
+Resultado  no  se  muestra  recomendación  de  compra  
+Motivo  
+No  se  generó  recomendación  porque  falta  el  dato  obligatorio  “días  de  reposición  interno”.  
+El  SKU  debe  figurar  en  el  reporte  de  control  o  validación.  
+ 
+Ejemplo  8  —  Unidad  de  bulto  =  1  informada  
+explícitamente
+ 
+Datos  de  entrada  
+Dato  Valor  
+Stock  actual  consolidado  70  
+Stock  objetivo  a  mantener  100  
+Demanda  mensual  estimada  
+300  
+Días  reposición  proveedor  2  
+Días  reposición  interno  1  
+Unidad  de  bulto  1  
+Cálculo  demanda  diaria  de  reposición  =  300  /  30  =  10  
+
+--- PAGE 32 ---
+ días  totales  de  reposición  =  2  +  1  =  3   consumo  esperado  durante  reposición  =  10  ×  3  =  30   stock  requerido  total  =  100  +  30  =  130   cantidad  sugerida  base  =  máximo(0,  130  -  70)  =  60  
+Resultado  cantidad  sugerida  final  =  60   estado  =  normal   tipo  de  ajuste  =  sin  ajuste  
+Motivo  
+Se  recomienda  comprar  60  unidades.  
+ 
+La
+ 
+unidad
+ 
+de
+ 
+bulto
+ 
+informada
+ 
+explícitamente
+ 
+es
+ 
+1,
+ 
+por
+ 
+lo
+ 
+que
+ 
+la
+ 
+cantidad
+ 
+base
+ 
+ya
+ 
+es
+ 
+operativamente
+ 
+comprable.
+ 
+ 
+17.  Riesgos  principales  
+Riesgo  Impacto  Mitigación  
+Arrastrar  división  desde  versiones  anteriores  
+Alto  Excluir  división  globalmente  del  documento  
+Confundir  recomendación  con  orden  de  compra  
+Alto  Usar  solo  “recomendación  de  compra”  
+Confundir  stock  objetivo  con  demanda  mensual  
+Alto  Separar  ambos  conceptos  en  reglas  e  inputs  
+Interpretar  stock  objetivo  como  valor  ya  calculado  con  reposición  
+Alto  Aclarar  que  se  suma  consumo  esperado  durante  reposición  
+Tratar  ajuste  por  bulto  como  redondeo  hacia  arriba  
+Alto  Usar  “múltiplo  más  cercano”  
+
+--- PAGE 33 ---
+Mezclar  regla  de  ajuste  con  regla  de  advertencia  
+Medio/Alto  Mantener  RN  separadas  
+Falta  de  unidad  de  bulto  Alto  Marcar  dato  faltante  y  no  recomendar  
+Asumir  unidad  de  bulto  =  1  sin  dato  explícito  
+Alto  Solo  aceptar  1  si  viene  en  dataset  
+Ocultar  datos  faltantes  y  confundirlos  con  ausencia  real  de  necesidad  
+Alto  Generar  reporte  de  control  o  validación  
+Mostrar  SKUs  no  recomendados  como  compra  
+Alto  Excluirlos  del  CSV  operativo  y  del  listado  principal  
+No  informar  SKUs  no  recomendados  Medio/Alto  Incluirlos  en  reporte  de  control  con  motivo  
+CSV  operativo  incompleto  para  revisión  Medio  Definir  campos  mínimos  obligatorios  
+Dataset  no  alineado  con  inputs  Alto  Validar  estructura  antes  de  cálculo   
+18.  Baseline  funcional  consolidada  
+Tema  Baseline  
+Nivel  de  cálculo  SKU  
+Stock  Stock  actual  consolidado  
+Stock  objetivo  Input  obligatorio  
+Demanda  mensual  estimada  Input  obligatorio,  usada  en  cálculo  y  mostrada  en  output  
+Demanda  diaria  de  reposición  
+Variable  intermedia  calculada  como  demanda  mensual  /  30  
+Días  reposición  proveedor  Input  obligatorio  
+Días  reposición  interno  Input  obligatorio  
+Proveedor  Un  proveedor  principal  por  SKU  
+Familia  Obligatoria  
+
+--- PAGE 34 ---
+División  Excluida  globalmente  
+Agrupación  Proveedor  +  familia  
+Unidad  de  bulto  Obligatoria  por  SKU  
+Unidad  de  bulto  =  1  Válida  solo  si  viene  explícita  en  dataset  
+Ajuste  por  bulto  Múltiplo  más  cercano,  arriba  o  abajo  
+Múltiplo  seleccionado  0  No  recomendado  
+Umbral  normal  0%  a  20%  
+Umbral  advertencia  20,01%  a  35%  
+No  recomendado  Mayor  a  35%  
+Datos  obligatorios  faltantes  Notificar,  reportar  y  no  recomendar  
+Output  principal  Cantidad  sugerida  final  
+Output  secundario  Datos  de  soporte  y  explicación  
+Vista  principal  Solo  recomendaciones  
+CSV  operativo  Solo  recomendaciones  
+Reporte  de  control  SKUs  no  recomendados  y  motivos  
+Visualización  Pantalla  
+Exportación  CSV  operativo  
+Orden  de  compra  Fuera  de  alcance  
+Forecast  Fuera  de  alcance  
+Ventas/rotación  Fuera  de  cálculo  
+Múltiples  proveedores  Fuera  de  alcance  
+Múltiples  depósitos  Fuera  de  alcance   
